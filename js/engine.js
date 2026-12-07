@@ -62,7 +62,7 @@
     return { id, title, status: 'check', reasons: [], amount: null, method: '窓口で条件と計算方法を確認してください。', period: '窓口で確認してください。', firstPayment: { date: null, text: '申請・認定・審査の日程を窓口で確認してください。' }, window, askLine: '私の条件で利用できますか。必要な書類と申請期限を教えてください。', sources: sources || [], missing: [] };
   }
   function payment(rules, a, months, lump) {
-    const text = '手続日（求職申込）から待期' + rules.kihonTeate.waitingDays + '日→' + (months ? '給付制限' + months + 'か月→' : '') + (lump ? 'ハローワークが指定する認定日（認定は1回）' : '初回認定日（ハローワークが指定、手続日から約4週間後〔給付制限がある場合は制限明け後〕）') + '→認定日から通常1週間程度で振込。' + (lump ? '一時金として支給されます。' : '初回の支給対象は待期・制限明け後の日数のみです。');
+    const text = '退職後、会社から離職票が届きます（多くは退職後10日前後）。手続日（求職申込）から待期' + rules.kihonTeate.waitingDays + '日→' + (months ? '給付制限' + months + 'か月→' : '') + (lump ? 'ハローワークが指定する認定日（認定は1回）' : '初回認定日（ハローワークが指定、手続日から約4週間後〔給付制限がある場合は制限明け後〕）') + '→認定日から通常1週間程度で振込。' + (lump ? '一時金として支給されます。' : '初回の支給対象は待期・制限明け後の日数のみです。その後は4週間ごとに認定・振込を受けます。');
     if (!a.hwDate) return { date: null, text: text + '手続日が決まっていないため日付は出せません。' };
     // Calendar months are clamped to month end; use UTC to avoid timezone shifts.
     const d = new Date(a.hwDate + 'T00:00:00Z');
