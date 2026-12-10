@@ -238,7 +238,7 @@
         if (unknown(a.statusAtRetire)) c.missing.push('退職時点の受給・勤務の状態');
         if (insurer === 'kenpo' && unknown(a.workOnLastDay)) c.missing.push('退職日に出勤するか');
         if (unknown(a.injuryCause)) { if (c.status === 'likely') c.status = 'check'; c.reasons.push('仕事・通勤が原因の場合は労災・公務災害の窓口で確認してください。'); }
-        c.firstPayment = { date: null, text: '申請書（医師の意見欄つき）を提出→審査後に振込。退職後は1か月ごと等の請求単位で申請します。審査期間は加入先に確認してください。' };
+        c.firstPayment = { date: null, text: a.healthInsurer === 'bouei' ? '初めての方は「傷病手当金相談シート・同意書」を提出→共済組合から請求の案内→月ごとの請求書（医師の証明つき）に、退職後は就労状況申告書と振込口座が分かる書類（通帳の写しなど）を添えて、書留など配達記録が残る方法で市ヶ谷センターへ郵送→審査後に振込。退職後は電子申請が使えず、紙で申請します。振込時期は共済組合の支給スケジュールで確認してください。' : '申請書（医師の意見欄つき）を提出→審査後に振込。退職後は1か月ごと等の請求単位で申請します。審査期間は加入先に確認してください。' };
         c.askLine = boueiSpecial ? '自衛官等の特例（退職日まで1年以上組合員で、退職時に受給していなくても支給できる扱い）は私の場合に当てはまりますか。' : '退職後も傷病手当金を継続して受けるには、退職日までにどの書類と状態が必要ですか。退職日に出勤（あいさつ等）すると対象外になりますか。'; out.push(c);
       }
       if (a.plan === 'treat') {
@@ -251,7 +251,7 @@
       }
     }
     // 聞く先（短い窓口名）と、追加確認で最初に確かめること
-    const insurerWhere = { kyoukai: '協会けんぽ（加入している都道府県支部）', kumiai: '加入している健康保険組合', bouei: '防衛省共済組合（所属の支部）', kkr: '加入している国家公務員の共済組合', chikyosai: '加入している地方公務員の共済組合' };
+    const insurerWhere = { kyoukai: '協会けんぽ（加入している都道府県支部）', kumiai: '加入している健康保険組合', bouei: '防衛省共済組合 市ヶ谷センター（退職後は書留などで郵送）', kkr: '加入している国家公務員の共済組合', chikyosai: '加入している地方公務員の共済組合' };
     const personnelShort = a.employer === 'local' ? (a.localGovName ? a.localGovName + 'の人事課' : '自治体の人事課') : a.employer === 'sdf' ? '所属部隊等の人事（援護・退職手当）担当' : a.employer === 'national' ? '所属庁の人事・給与（退職手当）担当' : '勤務先の人事・給与担当';
     out.forEach(c => {
       const where = {
