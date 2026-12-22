@@ -49,6 +49,21 @@
   const labels = {};
   steps.forEach(s => s.fields.forEach(f => { labels[f.key] = f; }));
   let answers = {}, stepId = 'employer';
+  // ゲームから来た人には、登録した内容を先に入れておく。まだ答えていない欄だけに使う。
+  let gameAnswers = fromGame((window.Handoff && window.Handoff.data) || null);
+  function fromGame(g) {
+    if (!g) return {};
+    const today = new Date(), pad = n => String(n).padStart(2, '0');
+    const todayIso = today.getFullYear() + '-' + pad(today.getMonth() + 1) + '-' + pad(today.getDate());
+    const a = { timing: g.retireDate >= todayIso ? 'before' : 'after', retireDate: g.retireDate };
+    if (g.age != null) a.age = g.age;
+    if (g.years != null) a.insuredYears = g.years;
+    if (g.pay != null) { a.monthlyPay = g.pay; a.monthlyPayForStd = g.pay; }
+    if (g.civil && g.bonus > 0) a.taishokuTeateAmount = g.bonus;
+    if (g.helloWorkDate) a.hwDate = g.helloWorkDate;
+    return a;
+  }
+  const valueOf = key => Object.prototype.hasOwnProperty.call(answers, key) ? answers[key] : gameAnswers[key];
   const shown = () => steps.filter(s => !s.when || s.when(answers));
   const visibleFields = s => s.fields.filter(f => !f.when || f.when(answers));
   function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
@@ -85,7 +100,7 @@
   }
   function field(f) {
     const box = el('fieldset', null, 'field'), legend = el('legend', labelOf(f)); box.append(legend);
-    const value = answers[f.key];
+    const value = valueOf(f.key);
     if (f.type === 'choice') {
       for (const [v, text] of f.options) {
         const label = el('label', null, 'choice'), input = document.createElement('input');
@@ -122,6 +137,10 @@
     title.append(icon, document.createTextNode(typeof step.title === 'function' ? step.title(answers) : step.title)); form.append(title);
     if (step.note) form.append(el('p', typeof step.note === 'function' ? step.note(answers) : step.note, 'notice'));
     form.append(el('p', '分からない項目は、選ばずに進めても大丈夫です。入力欄も空欄でOKです。', 'hint'));
+    if (Object.keys(gameAnswers).length) {
+      if (step.id === 'employer') form.append(el('p', '🎮 ゲームで登録した内容を引き継ぎました。分かる欄には、先に数字や日付が入っています。', 'notice'));
+      else if (visibleFields(step).some(f => f.key in gameAnswers)) form.append(el('p', '🎮 ゲームで登録した内容を入れてあります。ちがうときは直してください。', 'notice'));
+    }
     visibleFields(step).forEach(f => form.append(field(f)));
     const details = el('details'); details.append(el('summary', 'これは何？ どこを見れば分かる？'), el('p', step.help)); form.append(details);
     const error = el('p', '', 'error'); error.id = 'form-error'; error.setAttribute('role', 'alert'); form.append(error);
@@ -319,7 +338,7 @@
       c.sources.forEach(s => { const li = el('li'), link = el('a', s.title); link.href = s.url; link.target = '_blank'; link.rel = 'noopener noreferrer'; li.append(link, el('p', '適用日・確認時点：' + s.applies, 'hint')); ul.append(li); }); details.append(ul, el('p', 'リンクを開くと、外部の公式サイトに移動します。回答内容は送信しません。', 'hint')); section.append(details); root.append(section);
     }
     if (cards.length) root.append(checklistView(cards));
-    const actions = el('div', null, 'actions'); actions.append(button('回答を修正', () => { stepId = 'employer'; renderStep(true); }, 'primary'), button('印刷する', () => window.print(), 'secondary'), button('最初から', () => { answers = {}; stepId = 'employer'; renderStep(true); }, 'secondary')); root.append(actions); focusTitle();
+    const actions = el('div', null, 'actions'); actions.append(button('回答を修正', () => { stepId = 'employer'; renderStep(true); }, 'primary'), button('印刷する', () => window.print(), 'secondary'), button('最初から', () => { answers = {}; gameAnswers = {}; stepId = 'employer'; renderStep(true); }, 'secondary')); root.append(actions); focusTitle();
   }
   let printDetails = [];
   window.addEventListener('beforeprint', () => {
@@ -329,5 +348,5 @@
   window.addEventListener('afterprint', () => {
     printDetails.forEach(d => { d.open = false; }); printDetails = [];
   });
-  renderStep(false);
+  window.Gate.open(root, () => renderStep(false));
 })();
